@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1E4D8C">
+  <title>SiRapor-KO SD</title>
+  <meta name="description" content="Rapor intrakurikuler &amp; kokurikuler Kurikulum Merdeka — SD Negeri Pondok Kelor">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SiRapor-KO">
+  <link rel="preload" href="./fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    /* Terapkan tema sebelum render agar tidak berkedip */
+    (function () { try { var t = localStorage.getItem('sirapor_theme'); if (t) document.documentElement.setAttribute('data-theme', JSON.parse(t)); } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="./css/style.css?v=2.0.0-a7065c7a">
+</head>
+<body>
+  <script>
+    /* Pelapor galat dini: bila skrip gagal dimuat, pesan aslinya tampil di layar (bukan splash abadi). */
+    (function () {
+      function show(msg) {
+        try {
+          var s = document.getElementById('splash'); if (!s || s.classList.contains('hidden')) return;
+          var box = document.getElementById('splashErr'); if (!box) return;
+          box.style.display = 'block';
+          var t = document.getElementById('splashErrText'); t.textContent = (t.textContent ? t.textContent + '\n' : '') + msg;
+        } catch (e) {}
+      }
+      window.addEventListener('error', function (e) { show((e.message || 'Galat skrip') + (e.lineno ? ' — baris ' + e.lineno + ':' + (e.colno || 0) : '')); });
+      window.addEventListener('unhandledrejection', function (e) { show('Galat: ' + ((e.reason && e.reason.message) || e.reason)); });
+      setTimeout(function () { if (!window.__SIRAPOR_READY) show('Aplikasi belum selesai dimuat setelah 12 detik. Pastikan folder css/ dan js/ ikut terunggah ke GitHub (lewat terminal, bukan Upload files), lalu muat ulang dengan Ctrl+Shift+R.'); }, 12000);
+    })();
+  </script>
+  <div id="topProgress" aria-hidden="true"></div>
+
+  <!-- Splash singkat (hanya bila belum ada cache) -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-in">
+      <div class="brand-logo" id="splashLogo"></div>
+      <div class="bold">SiRapor-KO SD</div>
+      <div class="small mt-1">Memuat aplikasi…</div>
+      <div id="splashErr" style="display:none;max-width:560px;margin:18px auto 0;text-align:left;background:#FDEDED;color:#B32E2E;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5">
+        <b>Gagal memuat aplikasi.</b> Kirimkan pesan di bawah ini ke pengembang:
+        <pre id="splashErrText" style="white-space:pre-wrap;margin:8px 0 0;font-family:ui-monospace,Consolas,monospace;font-size:12px"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <div id="viewLogin" class="login hidden">
+    <aside class="login-art">
+      <div class="brand-row">
+        <div class="brand-logo" id="loginLogo"></div>
+        <div>
+          <div class="eyebrow" id="loginSekolah">SD Negeri Pondok Kelor</div>
+          <div class="small" style="color:rgba(255,255,255,.85)">Sistem Informasi Rapor Kurikulum Merdeka</div>
+        </div>
+      </div>
+      <div class="login-hero">
+        <h1>SiRapor-KO SD</h1>
+        <p>Rapor intrakurikuler &amp; kokurikuler Kelas I–VI dalam satu tempat</p>
+        <ul class="login-feat" id="loginFeat"></ul>
+      </div>
+      <div class="login-foot">
+        <span>© <span id="loginYear"></span> <span id="loginSekolah2">SD Negeri Pondok Kelor</span></span>
+        <span id="loginVersion"></span>
+      </div>
+    </aside>
+    <main class="login-form">
+      <form id="loginForm" novalidate autocomplete="on">
+        <div>
+          <h2>Masuk</h2>
+          <p class="muted mt-1" id="loginSub">Tahun Pelajaran —</p>
+        </div>
+        <div id="loginNotice"></div>
+        <div class="field">
+          <label class="label" for="loginUser">Username / NIP</label>
+          <div class="input-ic" id="loginUserWrap"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="loginPass">Kata Sandi</label>
+          <div class="input-ic" id="loginPassWrap"></div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Masuk</button>
+        <p class="center small muted">Lupa kata sandi? Hubungi operator sekolah.</p>
+        <div id="installBox"></div>
+      </form>
+    </main>
+  </div>
+
+  <!-- ===================== APLIKASI (SPA) ===================== -->
+  <div id="viewApp" class="hidden">
+    <header class="topbar" id="topbar">
+      <div class="topbar-in">
+        <button class="brand" type="button" data-go="dashboard" aria-label="Ke Dashboard">
+          <span class="brand-logo" id="brandLogo"></span><span class="brand-text">SiRapor-KO SD</span>
+        </button>
+        <nav class="mainnav" id="mainNav" aria-label="Menu utama"></nav>
+        <div class="top-actions">
+          <button class="sync-chip" id="syncChip" type="button" title="Status penyimpanan"></button>
+          <button class="icon-btn" id="bellBtn" type="button" aria-label="Notifikasi"></button>
+          <button class="user-btn" id="userBtn" type="button" aria-haspopup="menu" aria-label="Menu akun"></button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" id="hero">
+      <div class="hero-in">
+        <div class="hero-top">
+          <div>
+            <div class="crumb hidden" id="heroCrumb"></div>
+            <h1 id="heroTitle">Dashboard</h1>
+            <p class="sub" id="heroSub"></p>
+          </div>
+          <div class="ctx" id="heroCtx"></div>
+        </div>
+        <div class="kpis hidden" id="heroKpis"></div>
+      </div>
+    </section>
+
+    <main class="main" id="main">
+      <section class="page" id="page-dashboard" aria-label="Dashboard"></section>
+      <section class="page" id="page-siswa" aria-label="Data Siswa"></section>
+      <section class="page" id="page-nilai" aria-label="Input Nilai"></section>
+      <section class="page" id="page-koku" aria-label="Kokurikuler"></section>
+      <section class="page" id="page-rekap" aria-label="Rekap Semester"></section>
+      <section class="page" id="page-leger" aria-label="Leger"></section>
+      <section class="page" id="page-cetak" aria-label="Pusat Cetak"></section>
+      <section class="page" id="page-pengaturan" aria-label="Pengaturan"></section>
+      <section class="page" id="page-pengguna" aria-label="Pengguna"></section>
+    </main>
+
+    <nav class="bnav" id="bnav" aria-label="Navigasi bawah"></nav>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="menuRoot"></div>
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  <iframe id="printFrame" class="print-frame" title="Bingkai cetak" aria-hidden="true" tabindex="-1"></iframe>
+
+  <script src="./js/config.js?v=2.0.0-a7065c7a"></script>
+  <script src="./js/rapor-calc.js?v=2.0.0-a7065c7a" defer></script>
+  <script src="./js/vendor/chart.umd.js" defer></script>
+  <script src="./js/app.js?v=2.0.0-a7065c7a" defer></script>
+</body>
+</html>
